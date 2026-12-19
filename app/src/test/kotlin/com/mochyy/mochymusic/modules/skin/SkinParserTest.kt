@@ -399,6 +399,22 @@ class SkinParserTest {
     }
 
     @Test
+    fun `poster lyrics keep the full flowing list and default to a karaoke sweep`() {
+        val text = """{ "id": "poster", "name": "Poster", "player": { "blocks": [
+            { "type": "lyrics", "style": "poster" }
+        ] } }"""
+        val lyrics = skin(text)!!.player!!.blocks.single() as SkinBlock.Lyrics
+        assertTrue(lyrics.flow)
+        assertTrue(lyrics.sweep)
+        assertEquals(320.dp, lyrics.height)
+        assertEquals(24f, lyrics.size.value)
+        assertEquals(1.1f, lyrics.activeScale)
+        assertEquals(0.3f, lyrics.pastOpacity)
+        assertEquals(0.55f, lyrics.nextOpacity)
+        assertEquals(2, lyrics.linesAbove)
+    }
+
+    @Test
     fun `custom lyrics with poses, an entrance and shaders from a zip`() {
         val text = """
             { "id": "p", "name": "P", "player": { "keyframes": { "pop": { "from": { "scale": 0.8 }, "to": { "scale": 1 } } },

@@ -452,11 +452,14 @@ internal object SkinPlayerParser {
                 // a flowing list is small words, the sung-through kind needs room for its big ones
                 val style = o.string("style")?.lowercase()
                 val terminal = style == "terminal"
-                val flow = terminal || style == "flow" || style == "flowing"
+                // "poster" keeps every lyric in a scrollable list, while borrowing the Poster preset's
+                // large active line and timed karaoke sweep instead of replacing the list with one line.
+                val poster = style == "poster"
+                val flow = terminal || style == "flow" || style == "flowing" || poster
                 val custom = if (style == "custom") SkinLyricsParser.style(o, library, ::lyricShader) else null
                 SkinBlock.Lyrics(
-                    height = (o.float("height") ?: if (terminal) 360f else if (flow) 72f else if (custom != null) 260f else 160f).coerceIn(if (flow) 16f else 60f, 1000f).dp,
-                    size = (o.float("size") ?: if (flow) 14f else 28f).coerceIn(if (flow) 8f else 14f, 60f).sp,
+                    height = (o.float("height") ?: if (terminal) 360f else if (poster) 320f else if (flow) 72f else if (custom != null) 260f else 160f).coerceIn(if (flow) 16f else 60f, 1000f).dp,
+                    size = (o.float("size") ?: if (poster) 24f else if (flow) 14f else 28f).coerceIn(if (flow) 8f else 14f, 60f).sp,
                     color = skinColor(o.string("color")) ?: SkinColor.Ink,
                     flow = flow,
                     active = skinColor(o.string("active")),
@@ -469,11 +472,11 @@ internal object SkinPlayerParser {
                     edgeFade = o.bool("edgeFade") ?: !terminal,
                     gap = (o.float("gap") ?: 6f).coerceIn(0f, 32f).dp,
                     weight = skinWeight(o.string("weight")),
-                    activeScale = (o.float("activeScale") ?: if (terminal) 1f else 1.06f).coerceIn(0.85f, 1.35f),
-                    pastOpacity = (o.float("pastOpacity") ?: 0.35f).coerceIn(0.05f, 1f),
-                    nextOpacity = (o.float("nextOpacity") ?: 0.6f).coerceIn(0.05f, 1f),
-                    linesAbove = (o.float("linesAbove")?.toInt() ?: if (terminal) 3 else 1).coerceIn(0, 8),
-                    sweep = o.bool("sweep") ?: false,
+                    activeScale = (o.float("activeScale") ?: if (terminal) 1f else if (poster) 1.1f else 1.06f).coerceIn(0.85f, 1.35f),
+                    pastOpacity = (o.float("pastOpacity") ?: if (poster) 0.3f else 0.35f).coerceIn(0.05f, 1f),
+                    nextOpacity = (o.float("nextOpacity") ?: if (poster) 0.55f else 0.6f).coerceIn(0.05f, 1f),
+                    linesAbove = (o.float("linesAbove")?.toInt() ?: if (terminal) 3 else if (poster) 2 else 1).coerceIn(0, 8),
+                    sweep = o.bool("sweep") ?: poster,
                     translation = o.bool("translation") ?: o.bool("readings") ?: false,
                     seek = o.bool("seek") ?: terminal,
                     terminal = terminal,
